@@ -1,0 +1,50 @@
+import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+def main():
+    print("🎬 Starting Movie Recommendation System...\n")
+    
+    # 1. Dummy Dataset
+    data = {
+        'movie_id': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        'title': ['Inception', 'The Matrix', 'The Notebook', 'Titanic', 'Interstellar', 
+                  'The Dark Knight', 'Gladiator', 'La La Land', 'Avatar', 'Pulp Fiction'],
+        'genres': ['Action Sci-Fi Thriller', 'Action Sci-Fi', 'Romance Drama', 'Romance Drama', 
+                   'Sci-Fi Drama', 'Action Crime Drama', 'Action Drama', 'Romance Musical', 
+                   'Action Sci-Fi Adventure', 'Crime Drama']
+    }
+    df = pd.DataFrame(data)
+
+    # 2. Vectorize Genres using TF-IDF
+    tfidf = TfidfVectorizer(stop_words='english')
+    tfidf_matrix = tfidf.fit_transform(df['genres'])
+
+    # 3. Calculate Cosine Similarity
+    cosine_sim = cosine_similarity(tfidf_matrix, tfidf_matrix)
+
+    # 4. Recommendation Function
+    def get_recommendations(title, cosine_sim_matrix, df, top_n=3):
+        # Get index of the selected movie
+        idx = df.index[df['title'] == title].tolist()[0]
+        
+        # Get similarity scores and sort them
+        sim_scores = list(enumerate(cosine_sim_matrix[idx]))
+        sim_scores = sorted(sim_scores, key=lambda x: x[1], reverse=True)
+        
+        # Exclude the movie itself (index 0) and grab the top N
+        sim_scores = [s for s in sim_scores if s[0] != idx][:top_n]
+        movie_indices = [i[0] for i in sim_scores]
+        
+        return df.iloc[movie_indices][['title', 'genres']]
+
+    # 5. Run a Test
+    target_movie = 'Inception'
+    print(f"Movies recommended based on '{target_movie}':")
+    recs = get_recommendations(target_movie, cosine_sim, df)
+    
+    for i, row in recs.iterrows():
+        print(f"- {row['title']} (Genres: {row['genres']})")
+
+if __name__ == "__main__":
+    main()

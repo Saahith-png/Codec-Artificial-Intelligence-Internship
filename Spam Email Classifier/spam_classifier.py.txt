@@ -1,0 +1,52 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score, classification_report
+
+def main():
+    print("📧 Starting Spam Email Classifier...\n")
+    
+    # 1. Dummy Dataset
+    data = {
+        'email_text': [
+            'Win a million dollars right now! Click here to claim your prize.',
+            'Hi team, the meeting is scheduled for 10 AM tomorrow.',
+            'URGENT: Your bank account has been compromised. Verify your details.',
+            'Can you please review the attached document by Friday?',
+            'Congratulations! You have been selected for a free vacation.',
+            'Let us grab lunch this afternoon around 1 PM.',
+            'Crypto investment opportunity! Guaranteed 10x returns overnight. Invest now.',
+            'Please find the invoice for next month services attached to this email.'
+        ],
+        'label': ['spam', 'ham', 'spam', 'ham', 'spam', 'ham', 'spam', 'ham']
+    }
+    df = pd.DataFrame(data)
+
+    # 2. Convert text to numerical features
+    vectorizer = CountVectorizer(stop_words='english')
+    X = vectorizer.fit_transform(df['email_text'])
+    y = df['label']
+
+    # 3. Split the data into training and testing sets
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)
+    
+    # 4. Train the Naive Bayes Classifier
+    classifier = MultinomialNB()
+    classifier.fit(X_train, y_train)
+
+    # 5. Evaluate the model
+    y_pred = classifier.predict(X_test)
+    print("Model Evaluation:")
+    print(f"Accuracy: {accuracy_score(y_test, y_pred) * 100:.2f}%")
+    
+    # 6. Test with a brand new email
+    new_email = ["Click this link to get your free money instantly!"]
+    new_email_transformed = vectorizer.transform(new_email)
+    prediction = classifier.predict(new_email_transformed)
+    
+    print(f"\nTest Prediction for: '{new_email[0]}'")
+    print(f"-> Classified as: {prediction[0].upper()}")
+
+if __name__ == "__main__":
+    main()
